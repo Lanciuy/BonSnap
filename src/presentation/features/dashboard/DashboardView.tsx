@@ -6,6 +6,7 @@ import { ThemeState, Inventory, UserProfile } from '../../../core/entities';
 import { AVATAR_OPTIONS, WALLET_SKIN_OPTIONS } from "../profile/ProfileView";
 import { useAppStore } from "../../../core/store/useAppStore";
 import { useMascotAI } from "../../hooks/useMascotAI";
+import { AnimatedNumber } from "../../shared/components/AnimatedNumber";
 
 interface DashboardViewProps {
   onGoToCamera: () => void;
@@ -118,7 +119,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onGoToCamera, onGo
           {/* 1. Wallet Card (Realistic ATM/VISA Style) */}
           <motion.div 
             variants={itemVariants} 
-            className={`w-full aspect-[1.586/1] rounded-[24px] p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden shadow-2xl transition-all duration-700 cursor-pointer ${activeWalletSkin.bg}`}
+            whileHover={{ 
+              scale: 1.02, 
+              rotateX: 5, 
+              rotateY: 5, 
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)"
+            }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            className={`w-full aspect-[1.586/1] rounded-[24px] p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden shadow-2xl transition-colors duration-700 cursor-pointer ${activeWalletSkin.bg}`}
+            style={{ perspective: 1000 }}
             onClick={() => { handleHover(isMecha ? "ANALYZING FINANCIAL RESERVES..." : "Jujurly isi wallet lo lumayan banget nih! 💳", "thinking"); }}
           >
             {/* Holographic Anime/Manga Accents */}
@@ -156,7 +165,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onGoToCamera, onGo
               {/* Balance */}
               <div className={`text-[30px] sm:text-[38px] font-black tracking-tight leading-none flex items-center gap-2 drop-shadow-[0_2px_3px_rgba(0,0,0,0.2)] ${isMecha ? 'text-white' : 'text-white'}`} style={{ textShadow: '1px 2px 2px rgba(0,0,0,0.2)' }}>
                 <span className={`text-xl font-bold tracking-normal opacity-90`}>Rp</span>
-                {remainingBudget.toLocaleString('id-ID')}
+                <AnimatedNumber value={remainingBudget} />
               </div>
             </div>
             
@@ -182,7 +191,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onGoToCamera, onGo
             {quickActions.map((action, i) => (
               <motion.button 
                 key={action.id}
-                whileHover={{ scale: 1.05 }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20, delay: i * 0.1 }}
+                whileHover={{ scale: 1.05, y: -5 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => onNavigate(action.id)}
                 className="flex flex-col items-center gap-2 group"
@@ -222,7 +234,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onGoToCamera, onGo
                        {/* Ghost Bar */}
                        <div className={`absolute bottom-0 w-3 sm:w-4 rounded-full transition-all duration-300 h-full ${isMecha ? 'bg-slate-800/50' : 'bg-slate-100'}`}></div>
                        {/* Active Bar */}
-                       <div className={`relative w-3 sm:w-4 rounded-full transition-all duration-700 ease-out ${bar.today ? (isMecha ? 'bg-gradient-to-t from-blue-600 to-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.5)]' : 'bg-gradient-to-t from-pink-500 to-purple-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)]') : (isMecha ? 'bg-slate-600 group-hover:bg-slate-500' : 'bg-slate-300 group-hover:bg-slate-400')} group-hover:scale-110`} style={{ height: bar.h }}></div>
+                       <motion.div 
+                         initial={{ height: 0 }}
+                         animate={{ height: bar.h }}
+                         transition={{ type: "spring", stiffness: 100, damping: 15, delay: i * 0.1 }}
+                         className={`relative w-3 sm:w-4 rounded-full transition-colors duration-700 ease-out ${bar.today ? (isMecha ? 'bg-gradient-to-t from-blue-600 to-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.5)]' : 'bg-gradient-to-t from-pink-500 to-purple-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)]') : (isMecha ? 'bg-slate-600 group-hover:bg-slate-500' : 'bg-slate-300 group-hover:bg-slate-400')} group-hover:scale-110`}
+                       />
                      </div>
                      <span className={`text-[11px] font-bold mt-1 tracking-wider ${bar.today ? (isMecha ? 'text-cyan-400' : 'text-pink-600') : (isMecha ? 'text-slate-500' : 'text-slate-400')}`}>{bar.day}</span>
                   </div>
@@ -238,28 +255,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onGoToCamera, onGo
             </div>
 
             <div className="space-y-3">
-              {transactions.map((tx, i) => (
-                <div 
-                  key={tx.id} 
-                  onClick={() => onNavigate("history")}
-                  className={`flex items-center gap-3 group relative cursor-pointer p-3.5 rounded-[20px] transition-all duration-300 hover:scale-[1.02] backdrop-blur-md border shadow-sm ${isMecha ? 'bg-slate-800/50 border-slate-700/50 hover:bg-slate-800/80 hover:shadow-blue-500/10' : 'bg-white/60 border-white/60 hover:bg-white/90 hover:shadow-pink-500/10'}`}
-                >
-                  <div className={`p-2.5 rounded-[14px] shadow-sm ${tx.bg}`}>
-                    {tx.iconName === 'Swords' && <Swords size={18} className={tx.color} />}
-                    {tx.iconName === 'ShoppingBag' && <ShoppingBag size={18} className={tx.color} />}
-                    {tx.iconName === 'Car' && <Car size={18} className={tx.color} />}
-                    {tx.iconName === 'Coffee' && <Coffee size={18} className={tx.color} />}
-                    {!['Swords', 'ShoppingBag', 'Car', 'Coffee'].includes(tx.iconName) && <ShoppingBag size={18} className={tx.color} />}
-                  </div>
-                  <div className="flex-1 text-left">
-                    <div className={`text-[14px] font-black tracking-tight ${isMecha ? 'text-slate-200 group-hover:text-white' : 'text-slate-800 group-hover:text-slate-900'}`}>{tx.merchant}</div>
-                    <div className="text-[11px] font-bold text-slate-400 group-hover:text-slate-500 transition-colors">{tx.category} • {tx.time}</div>
-                  </div>
-                  <div className={`text-[15px] font-black font-mono tracking-tighter ${isMecha ? 'text-red-400' : 'text-slate-800'}`}>
-                    -Rp {tx.amount.toLocaleString('id-ID')}
-                  </div>
-                </div>
-              ))}
+              <AnimatePresence>
+                {transactions.map((tx, i) => (
+                  <motion.div
+                    key={tx.id}
+                    layout
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 25, delay: i * 0.05 }}
+                    onClick={() => onNavigate("history")}
+                    className={`flex items-center gap-3 group relative cursor-pointer p-3.5 rounded-[20px] transition-colors duration-300 backdrop-blur-md border shadow-sm ${isMecha ? 'bg-slate-800/50 border-slate-700/50 hover:bg-slate-800/80 hover:shadow-blue-500/10' : 'bg-white/60 border-white/60 hover:bg-white/90 hover:shadow-pink-500/10'}`}
+                    whileHover={{ scale: 1.02, x: 5 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <div className={`p-2.5 rounded-[14px] shadow-sm ${tx.bg}`}>
+                      {tx.iconName === 'Swords' && <Swords size={18} className={tx.color} />}
+                      {tx.iconName === 'ShoppingBag' && <ShoppingBag size={18} className={tx.color} />}
+                      {tx.iconName === 'Car' && <Car size={18} className={tx.color} />}
+                      {tx.iconName === 'Coffee' && <Coffee size={18} className={tx.color} />}
+                      {!['Swords', 'ShoppingBag', 'Car', 'Coffee'].includes(tx.iconName) && <ShoppingBag size={18} className={tx.color} />}
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className={`text-[14px] font-black tracking-tight ${isMecha ? 'text-slate-200 group-hover:text-white' : 'text-slate-800 group-hover:text-slate-900'}`}>{tx.merchant}</div>
+                      <div className="text-[11px] font-bold text-slate-400 group-hover:text-slate-500 transition-colors">{tx.category} • {tx.time}</div>
+                    </div>
+                    <div className={`text-[15px] font-black font-mono tracking-tighter flex items-center gap-1 ${isMecha ? 'text-red-400' : 'text-slate-800'}`}>
+                      -Rp <AnimatedNumber value={tx.amount} />
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           </motion.div>
           

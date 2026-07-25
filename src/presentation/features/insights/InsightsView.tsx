@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { exportToExcel } from "../../../utils/exportExcel";
 import { useAppStore } from "../../../core/store/useAppStore";
 import { useMascotAI } from "../../hooks/useMascotAI";
+import { AnimatedNumber } from "../../shared/components/AnimatedNumber";
 
 interface InsightsViewProps {
   onGoToCamera: () => void;
@@ -123,13 +124,17 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
                   <div className="text-[11px] uppercase tracking-wider font-black mb-1 text-purple-500">
                     Remaining Budget
                   </div>
-                  <div className="text-3xl font-black text-slate-800 tracking-tight font-mono">{formatIDR(remaining)}</div>
+                  <div className="text-3xl font-black text-slate-800 tracking-tight font-mono flex items-center gap-1">
+                    Rp <AnimatedNumber value={remaining} />
+                  </div>
                 </div>
                 <div className="text-right">
                   <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1">
                     Total Limit
                   </div>
-                  <div className="text-sm font-black text-slate-600 font-mono">{formatIDR(totalBudget)}</div>
+                  <div className="text-sm font-black text-slate-600 font-mono flex items-center gap-1">
+                    Rp <AnimatedNumber value={totalBudget} />
+                  </div>
                 </div>
               </div>
 
@@ -171,31 +176,39 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
                 </h3>
               </div>
               <div className="flex flex-col gap-3">
-                {topExpenses.map((expense, i) => {
-                  return (
-                    <div key={expense.id} className="flex items-center justify-between p-3 rounded-[20px] border border-slate-100 bg-white/50 hover:bg-white transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className={`p-2.5 rounded-[12px] ${expense.bg}`}>
-                          {expense.iconName === 'Swords' && <Sparkles size={16} className={expense.color} />}
-                          {expense.iconName === 'ShoppingBag' && <ShoppingBag size={16} className={expense.color} />}
-                          {expense.iconName === 'Car' && <TrainFront size={16} className={expense.color} />}
-                          {expense.iconName === 'Coffee' && <Coffee size={16} className={expense.color} />}
-                          {!['Swords', 'ShoppingBag', 'Car', 'Coffee'].includes(expense.iconName) && <Gamepad2 size={16} className={expense.color} />}
+                <AnimatePresence>
+                  {topExpenses.map((expense, i) => {
+                    return (
+                      <motion.div 
+                        key={expense.id} 
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 25, delay: i * 0.1 }}
+                        className="flex items-center justify-between p-3 rounded-[20px] border border-slate-100 bg-white/50 hover:bg-white transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2.5 rounded-[12px] ${expense.bg}`}>
+                            {expense.iconName === 'Swords' && <Sparkles size={16} className={expense.color} />}
+                            {expense.iconName === 'ShoppingBag' && <ShoppingBag size={16} className={expense.color} />}
+                            {expense.iconName === 'Car' && <TrainFront size={16} className={expense.color} />}
+                            {expense.iconName === 'Coffee' && <Coffee size={16} className={expense.color} />}
+                            {!['Swords', 'ShoppingBag', 'Car', 'Coffee'].includes(expense.iconName) && <Gamepad2 size={16} className={expense.color} />}
+                          </div>
+                          <div>
+                            <p className="text-[13px] font-black">{expense.merchant}</p>
+                            <p className="text-[10px] font-bold text-slate-400">{expense.category}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-[13px] font-black">{expense.merchant}</p>
-                          <p className="text-[10px] font-bold text-slate-400">{expense.category}</p>
+                        <div className="text-right">
+                          <p className="text-[13px] font-black font-mono text-rose-500 flex items-center gap-1 justify-end">
+                            -Rp <AnimatedNumber value={expense.amount} />
+                          </p>
+                          <p className="text-[10px] font-bold text-slate-400">{expense.time}</p>
                         </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[13px] font-black font-mono text-rose-500">
-                          -{formatIDR(expense.amount)}
-                        </p>
-                        <p className="text-[10px] font-bold text-slate-400">{expense.time}</p>
-                      </div>
-                    </div>
-                  );
-                })}
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
               </div>
              </div>
           </motion.div>
@@ -217,7 +230,9 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-[10px] uppercase tracking-wider text-slate-400 font-black">Total</span>
-                  <span className="text-lg font-black tracking-tight text-slate-800 font-mono">{formatIDR(totalSpent)}</span>
+                  <span className="text-lg font-black tracking-tight text-slate-800 font-mono flex items-center gap-1">
+                    Rp <AnimatedNumber value={totalSpent} />
+                  </span>
                 </div>
               </div>
               <div className="w-full grid grid-cols-2 gap-4 mt-6">
@@ -259,7 +274,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
                 <TrendingDown size={16} strokeWidth={2.5} />
                 <span className="text-[10px] uppercase tracking-wider font-black">Daily Avg</span>
               </div>
-              <div className="text-xl font-black tracking-tight text-slate-800 font-mono">{formatIDR(dailyAverage)}</div>
+              <div className="text-xl font-black tracking-tight text-slate-800 font-mono flex items-center gap-1">Rp <AnimatedNumber value={dailyAverage} /></div>
               <div className="text-[10px] text-slate-400 mt-1 font-bold">/ day so far</div>
             </div>
 
@@ -268,8 +283,8 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
                 {isOverBudgetProjected ? <AlertCircle size={16} strokeWidth={2.5} /> : <Sparkles size={16} strokeWidth={2.5} />}
                 <span className="text-[10px] uppercase tracking-wider font-black">Projected</span>
               </div>
-              <div className={`text-xl font-black tracking-tight font-mono ${isOverBudgetProjected ? 'text-red-600' : 'text-slate-800'}`}>
-                {formatIDR(projectedTotal)}
+              <div className={`text-xl font-black tracking-tight font-mono flex items-center gap-1 ${isOverBudgetProjected ? 'text-red-600' : 'text-slate-800'}`}>
+                Rp <AnimatedNumber value={projectedTotal} />
               </div>
               <div className={`text-[10px] mt-1 font-bold ${isOverBudgetProjected ? 'text-red-400' : 'text-slate-400'}`}>
                 EOM Estimate
