@@ -100,7 +100,7 @@ export const AnimatedDonutChart: React.FC<AnimatedDonutChartProps> = ({
         if (node) node.textContent = formatValue(Math.round(proxy.val));
       },
     });
-    return () => ctrl.pause();
+    return () => { ctrl.pause(); };
   }, [totalNumeric, formatValue]);
 
   return (

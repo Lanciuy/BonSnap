@@ -14,7 +14,7 @@ import { useAppStore } from "../../core/store/useAppStore";
 
 type ViewState = "splash" | "login" | "camera" | "dashboard" | "insights" | "income" | "splitBill" | "expense" | "rewards" | "store" | "history" | "savings" | "editProfile";
 
-const viewVariants = {
+const viewVariants: any = {
   initial: { opacity: 0, scale: 0.95, filter: "blur(4px)" },
   animate: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
   exit: { opacity: 0, scale: 1.05, filter: "blur(4px)", transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }
@@ -107,10 +107,10 @@ export default function App() {
                 points={points}
                 level={level}
                 inventory={inventory}
-                setInventory={setInventory}
+                setInventory={setInventory as any}
                 setTheme={setTheme}
                 userProfile={userProfile}
-                setUserProfile={setUserProfile}
+                setUserProfile={setUserProfile as any}
               />
             </motion.div>
           )}
@@ -120,9 +120,9 @@ export default function App() {
                 onBack={() => setCurrentView("dashboard")}
                 theme={theme}
                 points={points}
-                setPoints={setPoints}
+                setPoints={setPoints as any}
                 inventory={inventory}
-                setInventory={setInventory}
+                setInventory={setInventory as any}
                 initialTab={currentView === "store" ? "store" : "quests"}
               />
             </motion.div>
