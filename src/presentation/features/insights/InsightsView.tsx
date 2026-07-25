@@ -84,12 +84,6 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
     return [...transactions].sort((a, b) => b.amount - a.amount).slice(0, 3);
   }, [transactions]);
 
-  const weeklyData = [
-    { name: 'W1', spent: 850000 },
-    { name: 'W2', spent: 1250000 },
-    { name: 'W3', spent: 900000 },
-    { name: 'W4', spent: 743000 },
-  ];
 
   return (
     <div className="relative w-full h-full text-slate-800 bg-[#fdfbfb] overflow-hidden flex flex-col">
