@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { Camera, History, PieChart, Home, AlertCircle, Target, TrendingDown, Sparkles, HeartPulse, Zap, ReceiptText, User, ShoppingBag, Gamepad2, Coffee, TrainFront, Crown, ChevronRight } from "lucide-react";
-import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import { Mascot, MascotMood } from "../../shared/Mascot/Mascot";
 import { ThemeState } from '../../../core/entities';
 import { motion, AnimatePresence } from "motion/react";
@@ -8,6 +7,12 @@ import { exportToExcel } from "../../../utils/exportExcel";
 import { useAppStore } from "../../../core/store/useAppStore";
 import { useMascotAI } from "../../hooks/useMascotAI";
 import { AnimatedNumber } from "../../shared/components/AnimatedNumber";
+import { KokonutCard } from "../../shared/components/KokonutCard";
+import { AnimatedDonutChart } from "../../shared/components/AnimatedDonutChart";
+import { AnimatedBarChart } from "../../shared/components/AnimatedBarChart";
+import { BottomNav } from "../../shared/components/BottomNav";
+import { GlassCard } from "../../shared/components/GlassCard";
+
 
 interface InsightsViewProps {
   onGoToCamera: () => void;
@@ -47,11 +52,11 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
   const isOverBudgetProjected = projectedTotal > totalBudget;
 
   const categoryData = useMemo(() => {
-    const map: Record<string, { value: number, color: string }> = {
-      'Sweets & Food': { value: 0, color: '#f472b6' },
-      'Shopping': { value: 0, color: '#a855f7' },
-      'Transport': { value: 0, color: '#3b82f6' },
-      'Others': { value: 0, color: '#eab308' },
+    const map: Record<string, { value: number, color: string, gradient: [string, string] }> = {
+      'Sweets & Food': { value: 0, color: '#f43f5e', gradient: ['#f43f5e', '#fb7185'] },
+      'Shopping': { value: 0, color: '#a855f7', gradient: ['#a855f7', '#c084fc'] },
+      'Transport': { value: 0, color: '#3b82f6', gradient: ['#3b82f6', '#60a5fa'] },
+      'Others': { value: 0, color: '#10b981', gradient: ['#10b981', '#34d399'] },
     };
 
     transactions.forEach(t => {
@@ -63,6 +68,17 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
     });
     return Object.entries(map).map(([name, data]) => ({ name, ...data })).filter(c => c.value > 0);
   }, [transactions]);
+
+  // Mock weekly data for bar chart
+  const weeklyData = [
+    { label: 'Mon', value: 120000, gradient: ['#f43f5e', '#fb7185'] as [string, string] },
+    { label: 'Tue', value: 85000, gradient: ['#f43f5e', '#fb7185'] as [string, string] },
+    { label: 'Wed', value: 450000, gradient: ['#f43f5e', '#fb7185'] as [string, string] },
+    { label: 'Thu', value: 150000, gradient: ['#f43f5e', '#fb7185'] as [string, string] },
+    { label: 'Fri', value: 680000, gradient: ['#f43f5e', '#fb7185'] as [string, string] },
+    { label: 'Sat', value: 950000, gradient: ['#a855f7', '#c084fc'] as [string, string] }, // Highlight weekend
+    { label: 'Sun', value: 320000, gradient: ['#a855f7', '#c084fc'] as [string, string] }, // Highlight weekend
+  ];
 
   const topExpenses = useMemo(() => {
     return [...transactions].sort((a, b) => b.amount - a.amount).slice(0, 3);
@@ -109,7 +125,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
           
           {/* Budget Tracker Card */}
           <motion.div variants={itemVariants} onClick={() => { handleHover("Jujurly awas boncos bestie! Rem dikit spending lo ⚠️", "alert"); }}>
-            <div className="bg-white/90 backdrop-blur-2xl border rounded-[32px] p-6 shadow-xl relative overflow-hidden border-pink-200 shadow-purple-100/50">
+            <KokonutCard className="p-6 relative border-pink-200 shadow-purple-100/50">
               <div className="absolute top-0 left-0 w-full h-1.5 bg-slate-200">
                 <motion.div 
                   initial={{ width: 0 }}
@@ -144,28 +160,37 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
                   Jujurly lo udah kepakai {percentUsed.toFixed(1)}% dari budget! ✨
                 </span>
               </div>
-            </div>
+            </KokonutCard>
           </motion.div>
 
           {/* Health Score & Tips */}
           <motion.div variants={itemVariants}>
-            <div 
-              className="bg-gradient-to-r from-emerald-400 to-teal-400 rounded-[28px] p-5 shadow-lg shadow-emerald-200/50 text-white relative overflow-hidden flex items-center gap-4 cursor-pointer"
-              onClick={() => { handleHover("Financial score lo 85/100! Slay banget managing duit lo! 💅", "excited"); }}>
+            <GlassCard
+              depth="deep"
+              className="p-5 text-white cursor-pointer !bg-gradient-to-r !from-emerald-400 !to-teal-400 !border-emerald-300/30 shadow-lg shadow-emerald-200/50"
+              onClick={() => { handleHover("Financial score lo 85/100! Slay banget managing duit lo! 💅", "excited"); }}
+            >
               <div className="absolute right-[-20px] top-[-20px] opacity-20"><HeartPulse size={120} /></div>
-              <div className="relative z-10 w-16 h-16 rounded-[20px] bg-white text-emerald-500 flex flex-col items-center justify-center font-black shadow-inner border-[3px] border-emerald-100 shrink-0">
-                <span className="text-2xl leading-none">85</span>
-                <span className="text-[8px] uppercase tracking-wider">Score</span>
+              <div className="relative z-10 flex items-center gap-4">
+                <motion.div
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.3 }}
+                  className="w-16 h-16 rounded-[20px] bg-white text-emerald-500 flex flex-col items-center justify-center font-black shadow-inner border-[3px] border-emerald-100 shrink-0"
+                >
+                  <span className="text-2xl leading-none">85</span>
+                  <span className="text-[8px] uppercase tracking-wider">Score</span>
+                </motion.div>
+                <div className="relative z-10">
+                  <h3 className="font-black text-lg flex items-center gap-1">
+                    Health Slay-Meter <Zap size={16} className="fill-yellow-400 text-yellow-400" />
+                  </h3>
+                  <p className="text-xs font-bold text-emerald-50 mt-1 line-clamp-2">
+                    "Udah jago nabung nih! Dikit lagi limit, kurangi checkout Shopee ya bestie!"
+                  </p>
+                </div>
               </div>
-              <div className="relative z-10">
-                <h3 className="font-black text-lg flex items-center gap-1">
-                  Health Slay-Meter <Zap size={16} className="fill-yellow-400 text-yellow-400" />
-                </h3>
-                <p className="text-xs font-bold text-emerald-50 mt-1 line-clamp-2">
-                  "Udah jago nabung nih! Dikit lagi limit, kurangi checkout Shopee ya bestie!"
-                </p>
-              </div>
-            </div>
+            </GlassCard>
           </motion.div>
 
           <motion.div variants={itemVariants}>
@@ -213,58 +238,50 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
              </div>
           </motion.div>
 
-          {/* Expense Breakdown Pie Chart */}
+          {/* Expense Breakdown Donut Chart */}
           <motion.div variants={itemVariants}>
-            <div className="bg-white/90 backdrop-blur-2xl border rounded-[32px] p-6 shadow-xl flex flex-col items-center border-purple-200 shadow-purple-100/50">
+            <KokonutCard className="p-6 border-purple-200 shadow-purple-100/50">
               <h3 className="text-sm uppercase tracking-wider font-black mb-4 text-slate-800 w-full text-left">
                 Breakdown
               </h3>
-              <div className="h-48 w-full relative">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RechartsPieChart>
-                    <Pie data={categoryData} cx="50%" cy="50%" innerRadius={65} outerRadius={85} paddingAngle={5} dataKey="value" stroke="none" cornerRadius={10}>
-                      {categoryData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
-                    </Pie>
-                    <Tooltip formatter={(value: number) => formatIDR(value)} contentStyle={{ backgroundColor: '#ffffff', border: 'none', borderRadius: '16px', fontWeight: 'bold', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', color: '#334155' }} />
-                  </RechartsPieChart>
-                </ResponsiveContainer>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 font-black">Total</span>
-                  <span className="text-lg font-black tracking-tight text-slate-800 font-mono flex items-center gap-1">
-                    Rp <AnimatedNumber value={totalSpent} />
-                  </span>
-                </div>
-              </div>
+              <AnimatedDonutChart
+                data={categoryData}
+                size={200}
+                strokeWidth={22}
+                formatValue={(v) => formatIDR(v)}
+              />
               <div className="w-full grid grid-cols-2 gap-4 mt-6">
                 {categoryData.map((cat, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className="w-4 h-4 rounded-[6px]" style={{ backgroundColor: cat.color }} />
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 25, delay: i * 0.1 + 0.5 }}
+                    className="flex items-center gap-3"
+                  >
+                    <div className="w-4 h-4 rounded-[6px] shadow-sm" style={{ backgroundColor: cat.color }} />
                     <div className="flex flex-col">
                       <span className="text-[13px] font-black text-slate-700">{cat.name}</span>
                       <span className="text-[11px] text-slate-400 font-bold font-mono">{Math.round((cat.value/totalSpent)*100)}%</span>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
-            </div>
+            </KokonutCard>
           </motion.div>
 
-          {/* New: Weekly Trends Bar Chart */}
+          {/* Weekly Trends Bar Chart */}
           <motion.div variants={itemVariants}>
-             <div className="bg-white/90 backdrop-blur-2xl border border-blue-200 shadow-xl shadow-blue-100/50 rounded-[32px] p-5">
+             <KokonutCard className="p-5 border-blue-200 shadow-blue-100/50">
               <h3 className="text-sm font-black tracking-wider uppercase text-slate-800 mb-6 px-1">Weekly Trends</h3>
-              <div className="h-40 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={weeklyData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} dy={10} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} tickFormatter={(val) => `Rp ${val/1000}k`} />
-                    <Tooltip formatter={(value: number) => formatIDR(value)} cursor={{ fill: '#f1f5f9' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', fontWeight: 'bold' }} />
-                    <Bar dataKey="spent" fill="#60a5fa" radius={[6, 6, 6, 6]} barSize={32} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-             </div>
+              <AnimatedBarChart
+                data={weeklyData.map(w => ({ label: w.name, value: w.spent }))}
+                height={160}
+                formatValue={(v) => formatIDR(v)}
+                accentColor="from-blue-400 to-indigo-500"
+                ghostColor="bg-blue-50"
+              />
+             </KokonutCard>
           </motion.div>
 
           {/* Advanced Calculations */}
@@ -296,37 +313,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onGoToCamera, onGoTo
       </div>
 
       {/* Modern Floating Bottom Navigation */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-[360px] h-[72px] bg-white/95 backdrop-blur-2xl border rounded-[32px] px-2 flex justify-between items-center shadow-[0_20px_40px_rgba(0,0,0,0.1)] z-40 pointer-events-auto border-slate-100">
-        
-        <button onClick={onGoToDashboard} className={`flex flex-col items-center justify-center w-[20%] group text-slate-400 hover:text-pink-500 transition-colors`}>
-          <div className="p-1.5 rounded-xl transition-colors mb-0.5 group-hover:bg-pink-50"><Home size={22} strokeWidth={2.5} /></div>
-          <span className="text-[9px] font-bold tracking-wide">Home</span>
-        </button>
-
-        <button onClick={() => onNavigate('history')} className={`flex flex-col items-center justify-center w-[20%] group text-slate-400 transition-colors hover:text-pink-500`}>
-          <div className={`p-1.5 rounded-xl transition-colors mb-0.5 group-hover:bg-pink-50`}><ReceiptText size={22} strokeWidth={2.5} /></div>
-          <span className="text-[9px] font-bold tracking-wide">History</span>
-        </button>
-
-        <div className="w-[20%] flex justify-center relative">
-          <div className="absolute -top-10">
-            <button onClick={onGoToCamera} className={`group flex flex-col items-center justify-center w-[68px] h-[68px] rounded-full hover:scale-105 active:scale-95 transition-all border-4 border-white bg-gradient-to-tr from-pink-400 to-purple-400 shadow-[0_10px_20px_rgba(244,114,182,0.4)]`}>
-              <Camera size={28} strokeWidth={2.5} className="text-white group-hover:-translate-y-0.5 transition-transform" />
-            </button>
-          </div>
-        </div>
-
-        <button className={`flex flex-col items-center justify-center w-[20%] group text-purple-500`}>
-          <div className={`p-1.5 rounded-xl shadow-inner mb-0.5 bg-purple-100`}><PieChart size={22} strokeWidth={2.5} /></div>
-          <span className="text-[9px] font-black tracking-wide">Insights</span>
-        </button>
-
-        <button onClick={() => onNavigate('editProfile')} className={`flex flex-col items-center justify-center w-[20%] group text-slate-400 transition-colors hover:text-pink-500`}>
-          <div className={`p-1.5 rounded-xl transition-colors mb-0.5 group-hover:bg-pink-50`}><User size={22} strokeWidth={2.5} /></div>
-          <span className="text-[9px] font-bold tracking-wide">Profile</span>
-        </button>
-
-      </div>
+      <BottomNav active="insights" isMecha={false} onNavigate={onNavigate} onGoToCamera={onGoToCamera} />
 
       <Mascot mood={mood} message={msg} />
     </div>

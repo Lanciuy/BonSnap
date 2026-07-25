@@ -7,6 +7,8 @@ import { AVATAR_OPTIONS, WALLET_SKIN_OPTIONS } from "../profile/ProfileView";
 import { useAppStore } from "../../../core/store/useAppStore";
 import { useMascotAI } from "../../hooks/useMascotAI";
 import { AnimatedNumber } from "../../shared/components/AnimatedNumber";
+import { KokonutCard } from "../../shared/components/KokonutCard";
+import { BottomNav } from "../../shared/components/BottomNav";
 
 interface DashboardViewProps {
   onGoToCamera: () => void;
@@ -208,43 +210,45 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onGoToCamera, onGo
           </motion.div>
 
           {/* 3. Spending Trend Chart (Premium Anime Style) */}
-          <motion.div variants={itemVariants} className={`p-6 rounded-[32px] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] border backdrop-blur-sm ${isMecha ? 'bg-slate-900/80 border-slate-700' : 'bg-white/90 border-slate-100/80'}`}>
-             <div className="flex justify-between items-center mb-8">
-                <div className="flex items-center gap-3">
-                   <div className={`p-2.5 rounded-[14px] shadow-sm ${isMecha ? 'bg-slate-800 text-purple-400 border border-slate-700' : 'bg-gradient-to-br from-pink-50 to-purple-50 text-pink-500 border border-pink-100/50'}`}>
-                      <Activity size={18} strokeWidth={2.5} />
-                   </div>
-                   <h3 className={`text-[14px] font-bold uppercase tracking-[0.1em] ${isMecha ? 'text-slate-300' : 'text-slate-700'}`}>Weekly Expense 📈</h3>
-                </div>
-             </div>
-             
-             <div className="flex justify-between items-end h-32 gap-2 mt-2">
-                {[
-                  { day: 'Mon', h: '40%', val: '40k' },
-                  { day: 'Tue', h: '70%', val: '70k' },
-                  { day: 'Wed', h: '30%', val: '30k' },
-                  { day: 'Thu', h: '90%', val: '90k', today: true },
-                  { day: 'Fri', h: '50%', val: '50k' },
-                  { day: 'Sat', h: '20%', val: '20k' },
-                  { day: 'Sun', h: '10%', val: '10k' },
-                ].map((bar, i) => (
-                  <div key={i} className="flex flex-col items-center flex-1 gap-2 group h-full">
-                     <span className={`text-[10px] font-bold opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 transition-all duration-300 ${isMecha ? 'text-slate-400' : 'text-slate-500'}`}>{bar.val}</span>
-                     <div className="w-full relative flex justify-center h-full items-end">
-                       {/* Ghost Bar */}
-                       <div className={`absolute bottom-0 w-3 sm:w-4 rounded-full transition-all duration-300 h-full ${isMecha ? 'bg-slate-800/50' : 'bg-slate-100'}`}></div>
-                       {/* Active Bar */}
-                       <motion.div 
-                         initial={{ height: 0 }}
-                         animate={{ height: bar.h }}
-                         transition={{ type: "spring", stiffness: 100, damping: 15, delay: i * 0.1 }}
-                         className={`relative w-3 sm:w-4 rounded-full transition-colors duration-700 ease-out ${bar.today ? (isMecha ? 'bg-gradient-to-t from-blue-600 to-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.5)]' : 'bg-gradient-to-t from-pink-500 to-purple-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)]') : (isMecha ? 'bg-slate-600 group-hover:bg-slate-500' : 'bg-slate-300 group-hover:bg-slate-400')} group-hover:scale-110`}
-                       />
+          <motion.div variants={itemVariants}>
+            <KokonutCard className={`p-6 border backdrop-blur-md ${isMecha ? 'bg-slate-900/80 border-slate-700' : 'bg-white/90 border-slate-100/80'}`}>
+              <div className="flex justify-between items-center mb-8">
+                  <div className="flex items-center gap-3">
+                     <div className={`p-2.5 rounded-[14px] shadow-sm ${isMecha ? 'bg-slate-800 text-purple-400 border border-slate-700' : 'bg-gradient-to-br from-pink-50 to-purple-50 text-pink-500 border border-pink-100/50'}`}>
+                        <Activity size={18} strokeWidth={2.5} />
                      </div>
-                     <span className={`text-[11px] font-bold mt-1 tracking-wider ${bar.today ? (isMecha ? 'text-cyan-400' : 'text-pink-600') : (isMecha ? 'text-slate-500' : 'text-slate-400')}`}>{bar.day}</span>
+                     <h3 className={`text-[14px] font-bold uppercase tracking-[0.1em] ${isMecha ? 'text-slate-300' : 'text-slate-700'}`}>Weekly Expense 📈</h3>
                   </div>
-                ))}
-             </div>
+              </div>
+              
+              <div className="flex justify-between items-end h-32 gap-2 mt-2">
+                  {[
+                    { day: 'Mon', h: '40%', val: '40k' },
+                    { day: 'Tue', h: '70%', val: '70k' },
+                    { day: 'Wed', h: '30%', val: '30k' },
+                    { day: 'Thu', h: '90%', val: '90k', today: true },
+                    { day: 'Fri', h: '50%', val: '50k' },
+                    { day: 'Sat', h: '20%', val: '20k' },
+                    { day: 'Sun', h: '10%', val: '10k' },
+                  ].map((bar, i) => (
+                    <div key={i} className="flex flex-col items-center flex-1 gap-2 group h-full">
+                       <span className={`text-[10px] font-bold opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 transition-all duration-300 ${isMecha ? 'text-slate-400' : 'text-slate-500'}`}>{bar.val}</span>
+                       <div className="w-full relative flex justify-center h-full items-end">
+                         {/* Ghost Bar */}
+                         <div className={`absolute bottom-0 w-3 sm:w-4 rounded-full transition-all duration-300 h-full ${isMecha ? 'bg-slate-800/50' : 'bg-slate-100'}`}></div>
+                         {/* Active Bar */}
+                         <motion.div 
+                           initial={{ height: 0 }}
+                           animate={{ height: bar.h }}
+                           transition={{ type: "spring", stiffness: 100, damping: 15, delay: i * 0.1 }}
+                           className={`relative w-3 sm:w-4 rounded-full transition-colors duration-700 ease-out ${bar.today ? (isMecha ? 'bg-gradient-to-t from-blue-600 to-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.5)]' : 'bg-gradient-to-t from-pink-500 to-purple-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)]') : (isMecha ? 'bg-slate-600 group-hover:bg-slate-500' : 'bg-slate-300 group-hover:bg-slate-400')} group-hover:scale-110`}
+                         />
+                       </div>
+                       <span className={`text-[11px] font-bold mt-1 tracking-wider ${bar.today ? (isMecha ? 'text-cyan-400' : 'text-pink-600') : (isMecha ? 'text-slate-500' : 'text-slate-400')}`}>{bar.day}</span>
+                    </div>
+                  ))}
+              </div>
+            </KokonutCard>
           </motion.div>
 
           {/* 4. Transactions List */}
@@ -295,63 +299,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onGoToCamera, onGo
       {/* Contextual Mascot Slide-in */}
       <Mascot mood={mood} message={msg} theme={theme} placement="right" />
 
-      {/* Modern Floating Bottom Navigation */}
-      <div className={`absolute bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-[360px] h-[72px] backdrop-blur-2xl border rounded-[32px] px-2 flex justify-between items-center z-40 pointer-events-auto ${isMecha ? 'bg-slate-800/95 border-blue-500/50 shadow-[0_0_20px_rgba(59,130,246,0.3)]' : 'bg-white/95 border-slate-100 shadow-[0_20px_40px_rgba(0,0,0,0.1)]'}`}>
-        
-        {/* Home */}
-        <button className={`flex flex-col items-center justify-center w-[20%] group ${isMecha ? 'text-blue-400' : 'text-pink-500'}`}>
-          <div className={`p-1.5 rounded-xl shadow-inner mb-0.5 ${isMecha ? 'bg-blue-500/20' : 'bg-pink-100'}`}>
-            <Home size={22} strokeWidth={2.5} />
-          </div>
-          <span className="text-[9px] font-black tracking-wide">Home</span>
-        </button>
-
-        {/* History */}
-        <button 
-          onClick={() => onNavigate('history')} 
-          className={`flex flex-col items-center justify-center w-[20%] group transition-colors ${isMecha ? 'text-slate-400 hover:text-blue-400' : 'text-slate-400 hover:text-pink-500'}`}
-        >
-          <div className={`p-1.5 rounded-xl transition-colors mb-0.5 ${isMecha ? 'group-hover:bg-blue-500/20' : 'group-hover:bg-pink-50'}`}>
-            <ReceiptText size={22} strokeWidth={2.5} />
-          </div>
-          <span className="text-[9px] font-bold tracking-wide">History</span>
-        </button>
-
-        {/* Center Scan FAB */}
-        <div className="w-[20%] flex justify-center relative">
-          <div className="absolute -top-10">
-            <button 
-              onClick={onGoToCamera}
-              className={`group flex flex-col items-center justify-center w-[68px] h-[68px] rounded-full hover:scale-105 active:scale-95 transition-all border-4 ${isMecha ? 'border-slate-900 bg-gradient-to-tr from-blue-600 to-teal-400 shadow-[0_0_25px_rgba(45,212,191,0.5)]' : 'border-white bg-gradient-to-tr from-pink-400 to-purple-400 shadow-[0_10px_20px_rgba(244,114,182,0.4)]'}`}
-            >
-              <Camera size={28} strokeWidth={2.5} className="text-white group-hover:-translate-y-0.5 transition-transform" />
-            </button>
-          </div>
-        </div>
-
-        {/* Insights */}
-        <button 
-          onClick={onGoToInsights} 
-          className={`flex flex-col items-center justify-center w-[20%] group transition-colors ${isMecha ? 'text-slate-400 hover:text-red-400' : 'text-slate-400 hover:text-purple-500'}`}
-        >
-          <div className={`p-1.5 rounded-xl transition-colors mb-0.5 ${isMecha ? 'group-hover:bg-red-500/20' : 'group-hover:bg-purple-50'}`}>
-            <PieChart size={22} strokeWidth={2.5} />
-          </div>
-          <span className="text-[9px] font-bold tracking-wide">Insights</span>
-        </button>
-
-        {/* Profile */}
-        <button 
-          onClick={() => onNavigate('editProfile')}
-          className={`flex flex-col items-center justify-center w-[20%] group transition-colors ${isMecha ? 'text-slate-400 hover:text-teal-400' : 'text-slate-400 hover:text-pink-500'}`}
-        >
-          <div className={`p-1.5 rounded-xl transition-colors mb-0.5 ${isMecha ? 'group-hover:bg-teal-500/20' : 'group-hover:bg-pink-50'}`}>
-            <User size={22} strokeWidth={2.5} />
-          </div>
-          <span className="text-[9px] font-bold tracking-wide">Profile</span>
-        </button>
-
-      </div>
+      <BottomNav active="home" isMecha={isMecha} onNavigate={onNavigate} onGoToCamera={onGoToCamera} />
 
       {/* Settings Modal */}
       <AnimatePresence>
