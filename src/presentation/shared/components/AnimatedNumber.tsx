@@ -4,54 +4,35 @@ import { motion } from 'motion/react';
 
 interface AnimatedNumberProps {
   value: number;
-  className?: string;
   format?: (val: number) => string;
-  delay?: number;
+  className?: string;
 }
 
-/**
- * Animejs v4 uses named exports (`animate`) instead of the v3 default export.
- * Uses a proxy object target with an `onUpdate` callback to write formatted
- * values into the DOM node without triggering React re-renders.
- */
 export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({ 
   value, 
-  className = '', 
-  format = (val) => val.toLocaleString('id-ID'),
-  delay = 0 
+  format = (val) => Math.round(val).toString(),
+  className = "" 
 }) => {
   const nodeRef = useRef<HTMLSpanElement>(null);
-  const animRef = useRef<ReturnType<typeof animate> | null>(null);
+  const prevValue = useRef(0);
 
   useEffect(() => {
     const node = nodeRef.current;
     if (!node) return;
 
-    // Cancel any in-flight animation before starting a new one
-    if (animRef.current) {
-      animRef.current.pause();
-    }
-
-    const proxy = { val: 0 };
-
-    animRef.current = animate(proxy, {
-      val: value,
-      duration: 2000,
-      delay: delay,
-      ease: 'outExpo',
-      onUpdate: () => {
+    const controls = animate(prevValue.current, value, {
+      duration: 1,
+      ease: "easeOut",
+      onUpdate: (latest) => {
         if (node) {
-          node.textContent = format(Math.round(proxy.val));
+          node.textContent = format(latest);
         }
-      },
+      }
     });
 
-    return () => {
-      if (animRef.current) {
-        animRef.current.pause();
-      }
-    };
-  }, [value, format, delay]);
+    prevValue.current = value;
+    return () => controls.stop();
+  }, [value, format]);
 
-  return <motion.span ref={nodeRef} className={className}>0</motion.span>;
+  return <span ref={nodeRef} className={className}>{format(prevValue.current)}</span>;
 };

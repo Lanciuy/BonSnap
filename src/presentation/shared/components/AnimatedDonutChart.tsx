@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { animate } from 'animejs';
+import { animate } from 'motion/react';
 
 interface DonutSegment {
   name: string;
@@ -90,17 +90,16 @@ export const AnimatedDonutChart: React.FC<AnimatedDonutChartProps> = ({
   useEffect(() => {
     const node = counterRef.current;
     if (!node || totalNumeric === 0) return;
-    const proxy = { val: 0 };
-    const ctrl = animate(proxy, {
-      val: totalNumeric,
-      duration: 2500,
-      delay: 500,
-      ease: 'easeOutElastic(1, .8)', // Bouncier premium easing
-      onUpdate: () => {
-        if (node) node.textContent = formatValue(Math.round(proxy.val));
+    
+    const controls = animate(0, totalNumeric, {
+      duration: 2.5,
+      delay: 0.5,
+      ease: "easeOut",
+      onUpdate: (latest) => {
+        if (node) node.textContent = formatValue(Math.round(latest));
       },
     });
-    return () => { ctrl.pause(); };
+    return () => controls.stop();
   }, [totalNumeric, formatValue]);
 
   return (
